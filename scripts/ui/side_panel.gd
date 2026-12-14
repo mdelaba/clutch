@@ -366,7 +366,7 @@ func _build_orders() -> void:
 		fc.add_child(fh)
 		_body.add_child(fc)
 	_body.add_child(_title("Orders"))
-	_body.add_child(_hint("Buyers pay big for adults with exactly these looks."))
+	_body.add_child(_hint("Buyers pay big for RANCH-BRED adults with exactly these looks. Wild dragons don't count."))
 	for o: Dictionary in w.orders:
 		var card := UI.card(Color.WHITE)
 		_body.add_child(card)
@@ -392,7 +392,7 @@ func _build_orders() -> void:
 		row.add_theme_constant_override("h_separation", 6)
 		v.add_child(row)
 		if fits.is_empty():
-			v.add_child(_hint("No adult matches yet."))
+			v.add_child(_hint("No ranch-bred adult matches yet."))
 		for d: Dragon in fits:
 			var oid := int(o.id)
 			var did := d.id

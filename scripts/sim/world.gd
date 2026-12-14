@@ -144,8 +144,9 @@ func breed_block() -> String:
 		return "No free incubator"
 	return ""
 
+## Orders want ranch-bred adults, so buying a wild dragon to flip into an order never works.
 func matches(d: Dragon, o: Dictionary) -> bool:
-	if d.state != "adult":
+	if d.state != "adult" or d.a < 0:
 		return false
 	var want: Dictionary = o.want
 	for g: String in want:
