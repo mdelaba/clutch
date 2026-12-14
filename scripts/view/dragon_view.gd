@@ -12,6 +12,7 @@ var base_scale := 0.26
 var wander := false
 var wander_rx := 60.0
 var home_pos := Vector2.ZERO
+var idle := true            # false while the game is paused: no bob/blink/flap/wander (hops and tweens still play)
 var selected := false:
 	set(v):
 		if v != selected:
@@ -134,6 +135,11 @@ func hop() -> void:
 
 func _process(dt: float) -> void:
 	if _rig == null:
+		return
+	if not idle:
+		if _hop > 0.0:
+			_hop = maxf(0.0, _hop - dt * 2.5)
+			_rig.position.y = -sin((1.0 - _hop) * PI) * 26.0
 		return
 	_t += dt
 	# breathing bob

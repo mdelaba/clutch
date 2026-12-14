@@ -21,15 +21,12 @@ const INC_Y := 820.0
 
 var w: World
 var views := {}            # dragon id -> DragonView
-## While the game is paused, dragons stop moving (their tweens are bound to them, so those stop too).
+## While the game is paused, dragons stop idling. Moves the player triggers (nest, sell, hatch) still play.
 var frozen := false:
 	set(v):
 		frozen = v
 		for id: int in views:
-			(views[id] as Node).process_mode = _dragon_mode()
-
-func _dragon_mode() -> ProcessMode:
-	return PROCESS_MODE_DISABLED if frozen else PROCESS_MODE_INHERIT
+			(views[id] as DragonView).idle = not frozen
 var eggs := {}             # incubator index -> EggView
 var hold := {}             # dragon id -> time to stay put (after breeding)
 var plots := []            # Node2D per unlocked pen
@@ -175,7 +172,7 @@ func sync(snap: bool = false) -> void:
 		alive[d.id] = true
 		if not views.has(d.id):
 			var v := DragonView.new(d)
-			v.process_mode = _dragon_mode()
+			v.idle = not frozen
 			add_child(v)
 			views[d.id] = v
 			v.position = pen_pos(d)
