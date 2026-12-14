@@ -117,6 +117,7 @@ func _set_speed(s: float) -> void:
 	else:
 		paused = false
 		speed = s
+	ranch.frozen = paused
 	for k: float in _speed_btns:
 		var b: Button = _speed_btns[k]
 		var on := (k < 0.0 and paused) or (k == speed and not paused)
