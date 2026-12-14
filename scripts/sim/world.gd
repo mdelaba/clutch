@@ -25,7 +25,6 @@ var dex := {}               # allele -> day first owned
 var lensed := {}            # dragon id -> [genes read with the lens]
 var won := false
 var stats := {"bred": 0, "sold": 0, "earned": 0, "fled": 0, "sparkles": 0, "orders": 0}
-var names_used := {}
 
 func _init(seed: int = -1) -> void:
 	if seed < 0:
@@ -212,7 +211,22 @@ func _end_day() -> void:
 	while orders.size() < Data.MAX_ORDERS:
 		_new_order()
 	_refresh_shop()
+	_stray()
 	ev.emit("day", {"day": day})
+
+## Safety net: down to fewer than two dragons and too poor to buy one, a stray wanders in.
+func _stray() -> void:
+	if owned().size() >= 2 or free_pen() < 0:
+		return
+	var cheapest := 1 << 30
+	for id: int in shop:
+		cheapest = mini(cheapest, shop_price(dragons[id]))
+	if coins >= cheapest:
+		return
+	var d := _wild(false)
+	d.state = "adult"
+	_place(d)
+	ev.emit("stray", {"id": d.id})
 
 func _start_fad() -> void:
 	var pool := []
@@ -236,14 +250,19 @@ func _new_dragon() -> Dragon:
 	dragons[d.id] = d
 	return d
 
+## A name no living dragon (owned, egg or in the shop) is using.
 func _name() -> String:
-	var pool: Array = Data.NAMES.filter(func(n): return not names_used.has(n))
+	var in_use := {}
+	for id: int in dragons:
+		var d: Dragon = dragons[id]
+		if d.state in ["egg", "baby", "adult", "wild"]:
+			in_use[d.name] = true
+	var pool: Array = Data.NAMES.filter(func(n): return not in_use.has(n))
 	var n: String
 	if pool.is_empty():
 		n = "%s %d" % [Data.NAMES[rng.randi() % Data.NAMES.size()], next_id]
 	else:
 		n = pool[rng.randi() % pool.size()]
-	names_used[n] = true
 	return n
 
 func _pick(gene: String) -> String:
@@ -496,7 +515,7 @@ func _new_order() -> void:
 
 # ---------------------------------------------------------------- save
 const SAVE_VARS := ["t", "day", "coins", "next_id", "pens", "nest", "incubators", "demand", "fad", "next_fad",
-	"orders", "next_order_id", "shop", "ups", "dex", "lensed", "won", "stats", "names_used"]
+	"orders", "next_order_id", "shop", "ups", "dex", "lensed", "won", "stats"]
 
 func to_dict() -> Dictionary:
 	var out := {"v": 1, "rng_state": str(rng.state), "rng_seed": str(rng.seed)}

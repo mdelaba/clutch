@@ -19,32 +19,29 @@ const GENE_NAMES := {"colour": "Colour", "horns": "Horns", "wings": "Wings", "pa
 ## Alleles per gene, most dominant first. The last one is the mythic mutation.
 const ALLELES := {
 	"colour": ["red", "blue", "gold", "prism"],
-	"horns": ["nubs", "spikes", "crown", "crystal"],
-	"wings": ["bat", "feather", "fairy", "flame"],
-	"pattern": ["plain", "spots", "stripes", "stars"],
+	"horns": ["short", "long", "ram", "crystal"],
+	"wings": ["leather", "feather", "gossamer", "flame"],
+	"pattern": ["plain", "spots", "bands", "stars"],
 }
 ## Wild stock. Mythic alleles never appear here.
 const FOUNDER_FREQ := {
 	"colour": {"red": 0.52, "blue": 0.34, "gold": 0.14},
-	"horns": {"nubs": 0.52, "spikes": 0.34, "crown": 0.14},
-	"wings": {"bat": 0.52, "feather": 0.34, "fairy": 0.14},
-	"pattern": {"plain": 0.52, "spots": 0.34, "stripes": 0.14},
+	"horns": {"short": 0.52, "long": 0.34, "ram": 0.14},
+	"wings": {"leather": 0.52, "feather": 0.34, "gossamer": 0.14},
+	"pattern": {"plain": 0.52, "spots": 0.34, "bands": 0.14},
 }
 const TIER_NAMES := ["Common", "Common", "Rare", "Mythic"]
 const ALLELE_NAMES := {
-	"red": "Red", "blue": "Blue", "gold": "Gold", "prism": "Prism",
-	"nubs": "Nubs", "spikes": "Spikes", "crown": "Crown", "crystal": "Crystal",
-	"bat": "Bat", "feather": "Feather", "fairy": "Fairy", "flame": "Flame",
-	"plain": "Plain", "spots": "Spots", "stripes": "Stripes", "stars": "Stars",
+	"red": "Crimson", "blue": "Cobalt", "gold": "Gold", "prism": "Prism",
+	"short": "Short", "long": "Long", "ram": "Ram", "crystal": "Crystal",
+	"leather": "Leather", "feather": "Feathered", "gossamer": "Gossamer", "flame": "Flame",
+	"plain": "Plain", "spots": "Spotted", "bands": "Banded", "stars": "Starry",
 }
 const ALLELE_COLORS := {
-	"red": Color("e8453c"), "blue": Color("3f8fe8"), "gold": Color("f5bf2a"), "prism": Color("c77dff"),
-	"nubs": Color("d9c7a7"), "spikes": Color("b8b0c8"), "crown": Color("f5bf2a"), "crystal": Color("6ff0ff"),
-	"bat": Color("8a6a8f"), "feather": Color("f0ece0"), "fairy": Color("9ff0d8"), "flame": Color("ff8a2a"),
-	"plain": Color("bdbdbd"), "spots": Color("7a6a5a"), "stripes": Color("4a4a5a"), "stars": Color("ffe46b"),
+	"red": Color("c8352c"), "blue": Color("2f6fc0"), "gold": Color("e0a82a"), "prism": Color("c77dff"),
 }
 
-const MUT_BASE := 0.04
+const MUT_BASE := 0.025
 
 static func tier(allele: String) -> int:
 	for g in GENES:
@@ -64,8 +61,8 @@ static func mythic(gene: String) -> String:
 
 # ---------------------------------------------------------------- market
 const BASE_VALUE := 40.0
-const TRAIT_POINTS := [20.0, 30.0, 90.0, 350.0]
-const BABY_VALUE := 0.5
+const TRAIT_POINTS := [20.0, 30.0, 90.0, 250.0]
+const BABY_VALUE := 0.3
 const SELL_DENT := 0.14       # demand lost per sale of a trait
 const DEMAND_MIN := 0.4
 const DEMAND_MAX := 1.8
@@ -82,19 +79,19 @@ const ORDER_MULT := 2.6
 const ORDER_BONUS := 80.0
 
 # ---------------------------------------------------------------- upkeep
-const FEED_ADULT := 6
-const FEED_BABY := 3
+const FEED_ADULT := 10
+const FEED_BABY := 4
 
 # ---------------------------------------------------------------- upgrades
 ## costs per level; effect lists are indexed by level (0 = not bought).
 const UPGRADES := {
-	"pen": {"name": "New Pen", "desc": "Grow the island by one pen.", "cost": [120, 200, 320, 480, 700, 950, 1250, 1600]},
-	"incubator": {"name": "Incubator", "desc": "Hatch more eggs at once.", "cost": [260, 650]},
-	"heat": {"name": "Heat Lamp", "desc": "Eggs hatch faster.", "cost": [300, 850], "mult": [1.0, 1.5, 2.2]},
-	"feed": {"name": "Dragon Chow", "desc": "Babies grow up faster.", "cost": [250, 700], "mult": [1.0, 1.6, 2.5]},
-	"crystal": {"name": "Moon Crystal", "desc": "More sparkle eggs (mythic mutations).", "cost": [450, 1200, 2800], "chance": [0.04, 0.08, 0.13, 0.2]},
-	"lens": {"name": "Gene Lens", "desc": "Pay to read one hidden gene directly.", "cost": [900]},
-	"stall": {"name": "Market Stall", "desc": "Every sale pays more.", "cost": [500, 1400], "mult": [1.0, 1.15, 1.3]},
+	"pen": {"name": "New Pen", "desc": "Grow the island by one pen.", "cost": [150, 250, 400, 600, 900, 1300, 1800, 2500]},
+	"incubator": {"name": "Incubator", "desc": "Hatch more eggs at once.", "cost": [500, 1400]},
+	"heat": {"name": "Heat Lamp", "desc": "Eggs hatch faster.", "cost": [600, 1600], "mult": [1.0, 1.5, 2.2]},
+	"feed": {"name": "Dragon Chow", "desc": "Babies grow up faster.", "cost": [500, 1400], "mult": [1.0, 1.6, 2.5]},
+	"crystal": {"name": "Moon Crystal", "desc": "More sparkle eggs (mythic mutations).", "cost": [900, 2400, 5000], "chance": [0.025, 0.045, 0.07, 0.1]},
+	"lens": {"name": "Gene Lens", "desc": "Pay to read one hidden gene directly.", "cost": [1500]},
+	"stall": {"name": "Market Stall", "desc": "Every sale pays more.", "cost": [1000, 2600], "mult": [1.0, 1.15, 1.3]},
 }
 const UPGRADE_ORDER := ["pen", "incubator", "heat", "feed", "crystal", "lens", "stall"]
 const LENS_COST := 150
