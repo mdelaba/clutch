@@ -296,7 +296,7 @@ func _build_dragon() -> void:
 	worth.add_child(UI.label("Worth %s" % Data.fmt(w.value(d)), 19, Color("b07a10"), 650))
 	info.add_child(worth)
 	if not d.strange.is_empty():
-		var sl := UI.label("✨ Sparkle dragon: hides a MYTHIC gene. Which one? Breed it to find out.", 16, Color("b04a8a"), 650)
+		var sl := UI.label("✨ Sparkle dragon: carries a mutation, a rare or MYTHIC gene. Which? Breed it to find out.", 16, Color("b04a8a"), 650)
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(sl)
 	# gene table

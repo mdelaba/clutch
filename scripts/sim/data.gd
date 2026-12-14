@@ -41,7 +41,8 @@ const ALLELE_COLORS := {
 	"red": Color("c8352c"), "blue": Color("2f6fc0"), "gold": Color("e0a82a"), "prism": Color("c77dff"),
 }
 
-const MUT_BASE := 0.025
+const MUT_BASE := 0.05
+const MUT_MYTHIC := 0.5     # share of mutations that are mythic; the rest give the gene's rare allele
 
 static func tier(allele: String) -> int:
 	for g in GENES:
@@ -59,6 +60,13 @@ static func gene_of(allele: String) -> String:
 static func mythic(gene: String) -> String:
 	return (ALLELES[gene] as Array).back()
 
+static func rare(gene: String) -> String:
+	return ALLELES[gene][2]
+
+## What a mutation can turn one copy of this gene into.
+static func mutants(gene: String) -> Array:
+	return [rare(gene), mythic(gene)]
+
 # ---------------------------------------------------------------- market
 const BASE_VALUE := 40.0
 const TRAIT_POINTS := [20.0, 30.0, 90.0, 250.0]
@@ -72,7 +80,7 @@ const FAD_EVERY := [4, 7]     # days between fads
 const FAD_DAYS := 3
 const FAD_MULT := 2.0
 const SHOP_SIZE := 3
-const SHOP_MARKUP := 1.25
+const SHOP_MARKUP := 1.5          # must stay above the top stall multiplier
 const MAX_ORDERS := 3
 const ORDER_DAYS := [4, 8]
 const ORDER_MULT := 2.6
@@ -89,7 +97,7 @@ const UPGRADES := {
 	"incubator": {"name": "Incubator", "desc": "Hatch more eggs at once.", "cost": [500, 1400]},
 	"heat": {"name": "Heat Lamp", "desc": "Eggs hatch faster.", "cost": [600, 1600], "mult": [1.0, 1.5, 2.2]},
 	"feed": {"name": "Dragon Chow", "desc": "Babies grow up faster.", "cost": [500, 1400], "mult": [1.0, 1.6, 2.5]},
-	"crystal": {"name": "Moon Crystal", "desc": "More sparkle eggs (mythic mutations).", "cost": [900, 2400, 5000], "chance": [0.025, 0.045, 0.07, 0.1]},
+	"crystal": {"name": "Moon Crystal", "desc": "More sparkle eggs (mutations).", "cost": [900, 2400, 5000], "chance": [0.05, 0.09, 0.14, 0.2]},
 	"lens": {"name": "Gene Lens", "desc": "Pay to read one hidden gene directly.", "cost": [1500]},
 	"stall": {"name": "Market Stall", "desc": "Every sale pays more.", "cost": [1000, 2600], "mult": [1.0, 1.15, 1.3]},
 }

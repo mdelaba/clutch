@@ -370,7 +370,7 @@ func _show_next_reveal() -> void:
 	var traits := UI.hbox(4)
 	hv.add_child(traits)
 	if kind == "hatch" and not d.strange.is_empty():
-		var sl := UI.label("✨ A sparkle egg! It hides a MYTHIC gene somewhere.", 18, Color("b04a8a"), 650)
+		var sl := UI.label("✨ A sparkle egg! A mutation: a rare or MYTHIC gene, somewhere.", 18, Color("b04a8a"), 650)
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hv.add_child(sl)
 	# the parents' looks next to the baby, so the player can reason about what they hide

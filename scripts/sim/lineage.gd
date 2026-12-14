@@ -10,9 +10,6 @@ static func _parent(w: World, id: int) -> Dragon:
 	var d := w.dragon(id)
 	return d if seen(d) else null
 
-static func is_mut(gene: String, al: String) -> bool:
-	return Data.mythic(gene) == al
-
 ## 0: no mutation in this egg; 1: a mutation somewhere, gene unknown; 2: a mutation in this gene for sure.
 static func _mut_mode(c: Dragon, gene: String) -> int:
 	if c.strange.is_empty():
@@ -44,9 +41,9 @@ static func _fits(gene: String, sc: String, oc: String, gp: Array, gq: Array, mo
 	if mode < 2 and ((sc in gp and oc in gq) or (oc in gp and sc in gq)):
 		return true
 	if mode > 0:
-		var m := Data.mythic(gene)
+		var ms := Data.mutants(gene)
 		var either := gp + gq
-		return (sc == m and oc in either) or (oc == m and sc in either)
+		return (sc in ms and oc in either) or (oc in ms and sc in either)
 	return false
 
 ## Narrows the hidden alleles of one family (two parents + child). Returns dragons whose candidates shrank.
@@ -144,7 +141,7 @@ static func learn(w: World, c: Dragon) -> void:
 		_propagate(w, kmap, [c.id], gene)
 	settle_sparkles(w)
 
-## A sparkle dragon hides exactly one mythic. Once only one gene can still hold it, that gene is known.
+## A sparkle dragon carries exactly one mutant (rare or mythic). Once only one gene can still hold it, that gene is known.
 static func settle_sparkles(w: World) -> void:
 	var again := true
 	while again:
@@ -155,8 +152,10 @@ static func settle_sparkles(w: World) -> void:
 				continue
 			var could := []
 			for gene: String in Data.GENES:
-				if d.possible(gene).has(Data.mythic(gene)) or d.p(gene) == Data.mythic(gene):
-					could.append(gene)
+				for m: String in Data.mutants(gene):
+					if d.possible(gene).has(m) or d.p(gene) == m:
+						could.append(gene)
+						break
 			if could.size() == 1:
 				d.strange_known = could
 				rebuild(w)

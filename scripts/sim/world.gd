@@ -104,21 +104,25 @@ func trait_demand(al: String) -> float:
 		m *= Data.FAD_MULT
 	return m
 
-func value(d: Dragon) -> int:
-	var v := Data.BASE_VALUE
+## Today's market value of an adult with these looks (demand and fads included, no stall bonus).
+func market_value(d: Dragon) -> float:
+	var v := float(Data.BASE_VALUE)
 	for g: String in Data.GENES:
 		var al := d.p(g)
 		v += Data.TRAIT_POINTS[Data.tier(al)] * trait_demand(al)
+	return v
+
+func value(d: Dragon) -> int:
+	var v := market_value(d)
 	if d.state == "baby":
 		v *= Data.BABY_VALUE
 	v *= Data.UPGRADES.stall.mult[lvl("stall")]
 	return int(round(v))
 
+## Wild dragons follow the same market as sales, and the markup beats the best stall bonus,
+## so buying a dragon and selling it straight back always loses money.
 func shop_price(d: Dragon) -> int:
-	var v := Data.BASE_VALUE
-	for g: String in Data.GENES:
-		v += Data.TRAIT_POINTS[Data.tier(d.p(g))]
-	return int(round(v * Data.SHOP_MARKUP / 5.0)) * 5
+	return int(ceil(market_value(d) * Data.SHOP_MARKUP / 5.0)) * 5
 
 func upkeep() -> int:
 	var c := 0
@@ -363,9 +367,10 @@ func breed() -> String:
 		var gy: Array = y.genes[g]
 		e.genes[g] = [gx[rng.randi() % 2], gy[rng.randi() % 2]]
 	if rng.randf() < mut_chance():
-		var g := _mut_gene(x, y)
+		var myth := rng.randf() < Data.MUT_MYTHIC
+		var g := _mut_gene(x, y) if myth else String(Data.GENES[rng.randi() % Data.GENES.size()])
 		var pair: Array = e.genes[g]
-		pair[rng.randi() % 2] = Data.mythic(g)
+		pair[rng.randi() % 2] = Data.mythic(g) if myth else Data.rare(g)
 		e.strange = [g]
 		stats.sparkles += 1
 	e.state = "egg"
@@ -378,7 +383,7 @@ func breed() -> String:
 	ev.emit("laid", {"id": e.id, "incubator": i, "a": x.id, "b": y.id})
 	return ""
 
-## Mutations favour genes whose mythic the player has never owned.
+## Mythic mutations favour genes whose mythic the player has never owned.
 func _mut_gene(x: Dragon, y: Dragon) -> String:
 	var fresh := []
 	for g: String in Data.GENES:
