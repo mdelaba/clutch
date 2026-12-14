@@ -398,7 +398,7 @@ func _build_orders() -> void:
 			var did := d.id
 			row.add_child(UI.button("Give %s" % d.name, func(): _act(w.fill_order(oid, did)), Color("9ff0a8"), 17))
 	_body.add_child(_title("Trait prices"))
-	_body.add_child(_hint("Selling a trait drops its price for a while. Spread your sales."))
+	_body.add_child(_hint("Coins each SHOWN trait adds to an adult's sale price, on top of the base %d. Green = in demand, red = flooded. Selling a trait drops its price for a while." % Data.BASE_VALUE))
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
@@ -411,7 +411,11 @@ func _build_orders() -> void:
 			cell.add_child(UI.icon(al if known else "unknown", 30))
 			var m := w.trait_demand(al)
 			var col := Color("2e9a4a") if m > 1.05 else (Color("c04a3a") if m < 0.95 else Color("6a5a70"))
-			cell.add_child(UI.label("×%.1f" % m, 17, col, 650))
+			var coins: float = Data.TRAIT_POINTS[Data.tier(al)] * m * Data.UPGRADES.stall.mult[w.lvl("stall")]
+			var pl := UI.label("+%d" % int(round(coins)), 17, col, 650)
+			pl.tooltip_text = "Demand ×%.1f" % m
+			pl.mouse_filter = Control.MOUSE_FILTER_PASS
+			cell.add_child(pl)
 			grid.add_child(cell)
 
 # ---------------------------------------------------------------- shop tab
