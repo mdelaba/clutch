@@ -79,7 +79,7 @@ func _signature() -> String:
 			for id: int in w.nest + [selected]:
 				var d := w.dragon(id)
 				if d:
-					s += "|%d%s%d%d%s%s" % [id, d.state, int(d.grow * 20), int(maxf(0, d.rest_until - w.t)), str(d.cands), str(d.strange_known)]
+					s += "|%d%s%d%d%s%s" % [id, d.state, int(d.grow * 20), int(maxf(0, d.rest_until - w.t)), str(d.notes), str(w.lensed.get(id, []))]
 			s += "|%d" % w.free_incubator()
 		"orders":
 			s += str(w.orders) + str(w.fad) + str(w.owned().size())
@@ -142,6 +142,48 @@ func _trait_row(d: Dragon, size: int = 34) -> HBoxContainer:
 		h.add_child(UI.icon(d.p(g), size))
 	return h
 
+## One clickable allele in the hidden-slot notes: blank -> ✗ ruled out -> ✓ it's this one.
+func _note_chip(d: Dragon, g: String, al: String, locked: bool) -> Button:
+	var m := d.mark(g, al)
+	var b := Button.new()
+	b.icon = Art.icon(al)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(40, 40)
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var bg := Color("c8f0c8") if m == "ok" else Color("ffffff")
+	var edge := Color("2e9a4a") if m == "ok" else Color("d8cce0")
+	for k in ["normal", "hover", "pressed", "disabled"]:
+		var s := UI.box(bg.darkened(0.06) if k == "hover" else bg, 10, edge, 3 if m == "ok" else 2, 0)
+		s.content_margin_left = 3
+		s.content_margin_right = 3
+		s.content_margin_top = 3
+		s.content_margin_bottom = 3
+		b.add_theme_stylebox_override(k, s)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if m == "x":
+		b.self_modulate = Color(1, 1, 1, 0.3)
+		var cross := UI.label("✗", 26, Color("c04a3a"), 800)
+		cross.set_anchors_preset(Control.PRESET_FULL_RECT)
+		cross.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cross.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(cross)
+	var nm: String = Data.ALLELE_NAMES[al]
+	if locked:
+		b.disabled = true
+		if m != "ok":
+			b.self_modulate = Color(1, 1, 1, 0.25)
+		b.tooltip_text = "Read with the Gene Lens" if m == "ok" else nm
+	else:
+		b.tooltip_text = "%s · %s\nClick: ✗ ruled out → ✓ it's this one → blank" % [nm, {"": "not marked", "x": "ruled out", "ok": "you think it's this"}[m]]
+		b.pressed.connect(func():
+			Sfx.play("click")
+			d.cycle_mark(g, al)
+			_sig = "")
+	return b
+
 func _status(d: Dragon) -> String:
 	if d.state == "baby":
 		return "Baby · %d%% grown" % int(d.grow * 100)
@@ -199,8 +241,11 @@ func _build_nest() -> void:
 	var a := w.dragon(w.nest[0])
 	var b := w.dragon(w.nest[1])
 	if a and b:
-		v.add_child(UI.label("Baby odds", 20, Art.INK, 650))
-		var odds := Lineage.pairing_odds(a, b)
+		var oh := UI.hbox(8)
+		oh.add_child(UI.label("Baby odds", 20, Art.INK, 650))
+		oh.add_child(UI.label("(from your notes)", 15, Color("8a7a90"), 500))
+		v.add_child(oh)
+		var odds := Lineage.pairing_odds(a, b, true)
 		for g: String in Data.GENES:
 			var row := UI.hbox(6)
 			var gl := UI.label(Data.GENE_NAMES[g], 17, Color("6a5a70"), 600)
@@ -211,22 +256,11 @@ func _build_nest() -> void:
 				var al: String = o[0]
 				var ic := UI.icon("unknown" if al == "?" else al, 30)
 				if al == "?":
-					ic.tooltip_text = "Depends on what the parents hide"
+					ic.tooltip_text = "Depends on hidden genes you haven't pinned down"
 				chip.add_child(ic)
 				chip.add_child(UI.label("%d%%" % int(round(float(o[1]) * 100)), 17, Art.INK, 600))
 				row.add_child(chip)
 			v.add_child(row)
-		var tests := []
-		for pair: Array in [[a, b], [b, a]]:
-			var x: Dragon = pair[0]
-			var gs := []
-			for g: String in Data.GENES:
-				if Lineage.reveals(x, pair[1], g):
-					gs.append(Data.GENE_NAMES[g].to_lower())
-			if not gs.is_empty():
-				tests.append("%s (%s)" % [x.name, ", ".join(gs)])
-		if not tests.is_empty():
-			v.add_child(_hint("🔍 Can reveal hidden genes of " + " and ".join(tests)))
 	var why := w.breed_block()
 	var bb := UI.button("♥  BREED!" if why == "" else why, func(): _act(w.breed()), Color("ff7aa8") if why == "" else Color("e8dce0"), 24)
 	bb.disabled = why != ""
@@ -237,7 +271,7 @@ func _build_dragon() -> void:
 	var d := w.dragon(selected)
 	if d == null or not d.home():
 		var c := UI.card(Color.WHITE)
-		var l := _hint("Click a dragon on the island to see its genes.\n\nEvery dragon SHOWS one gene and HIDES another. Breed dragons and watch the babies to work out what they hide.")
+		var l := _hint("Click a dragon on the island to see its genes.\n\nEvery dragon SHOWS one gene and HIDES another. Breed dragons and watch the babies to work out what they hide.\n\nKeep notes on each dragon card: click a trait under 'Could hide' to cycle ✗ (ruled out) → ✓ (it's this one) → blank.")
 		c.add_child(l)
 		_body.add_child(c)
 		return
@@ -262,12 +296,7 @@ func _build_dragon() -> void:
 	worth.add_child(UI.label("Worth %s" % Data.fmt(w.value(d)), 19, Color("b07a10"), 650))
 	info.add_child(worth)
 	if not d.strange.is_empty():
-		var txt := "✨ Sparkle dragon: hides a MYTHIC gene"
-		if not d.strange_known.is_empty():
-			txt += " (in %s)" % Data.GENE_NAMES[d.strange_known[0]].to_lower()
-		else:
-			txt += ". Which one? Breed it to find out."
-		var sl := UI.label(txt, 16, Color("b04a8a"), 650)
+		var sl := UI.label("✨ Sparkle dragon: hides a MYTHIC gene. Which one? Breed it to find out.", 16, Color("b04a8a"), 650)
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(sl)
 	# gene table
@@ -276,29 +305,17 @@ func _build_dragon() -> void:
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 6)
 	v.add_child(grid)
-	for h in ["", "Shows", "Hides", ""]:
+	for h in ["", "Shows", "Could hide (your notes)", ""]:
 		grid.add_child(UI.label(h, 15, Color("8a7a90"), 600))
+	var read: Array = w.lensed.get(d.id, [])
 	for g: String in Data.GENES:
 		grid.add_child(UI.label(Data.GENE_NAMES[g], 18, Art.INK, 600))
-		var sh := UI.hbox(4)
-		sh.add_child(UI.icon(d.p(g), 32))
-		sh.add_child(UI.label(Data.ALLELE_NAMES[d.p(g)], 17, Art.INK, 500))
-		grid.add_child(sh)
-		var hid := UI.hbox(2)
-		var c := d.possible(g)
-		if c.size() == 1:
-			hid.add_child(UI.icon(c[0], 32))
-			hid.add_child(UI.label(Data.ALLELE_NAMES[c[0]] + " ✓", 17, Color("2e9a4a"), 650))
-		else:
-			for i in c.size():
-				if i > 0:
-					hid.add_child(UI.label("/", 16, Color("a090a8"), 500))
-				var ic := UI.icon(c[i], 26)
-				ic.modulate.a = 0.75
-				hid.add_child(ic)
-			hid.tooltip_text = "Could be: " + " or ".join(c.map(func(x): return Data.ALLELE_NAMES[x]))
+		grid.add_child(UI.icon(d.p(g), 34))
+		var hid := UI.hbox(3)
+		for al: String in Data.ALLELES[g]:
+			hid.add_child(_note_chip(d, g, al, read.has(g)))
 		grid.add_child(hid)
-		if w.lvl("lens") > 0 and c.size() > 1:
+		if w.lvl("lens") > 0 and not read.has(g):
 			var id := d.id
 			var gene := g
 			var lb := UI.button("🔍 %d" % Data.LENS_COST, func(): _act(w.lens(id, gene)), Color("bfe8ff"), 15)
@@ -309,20 +326,18 @@ func _build_dragon() -> void:
 	# family
 	var pa := w.dragon(d.a)
 	var pb := w.dragon(d.b)
-	v.add_child(_hint("Wild-born." if pa == null else "Child of %s × %s." % [pa.name, pb.name]))
-	# who would make a good test mate
-	var mates := []
-	for m: Dragon in w.owned():
-		if m.id == d.id or m.state != "adult":
-			continue
-		var genes := []
-		for g: String in Data.GENES:
-			if Lineage.reveals(d, m, g):
-				genes.append(Data.GENE_NAMES[g].to_lower())
-		if not genes.is_empty():
-			mates.append("%s (%s)" % [m.name, ", ".join(genes)])
-	if not mates.is_empty():
-		v.add_child(_hint("🔍 Test mates that can reveal its hidden genes: " + ", ".join(mates.slice(0, 4))))
+	if pa == null:
+		v.add_child(_hint("Wild-born."))
+	else:
+		var fam := UI.hbox(6)
+		fam.add_child(UI.label("Parents:", 16, Color("6a5a70"), 600))
+		for par: Dragon in [pa, pb]:
+			var pid := par.id
+			var pbtn := UI.button(par.name, func(): select.emit(pid), Color("ffffff"), 15)
+			pbtn.disabled = not par.home()
+			pbtn.tooltip_text = "Show %s" % par.name if par.home() else "%s is gone" % par.name
+			fam.add_child(pbtn)
+		v.add_child(fam)
 	var acts := UI.hbox(8)
 	v.add_child(acts)
 	var id2 := d.id

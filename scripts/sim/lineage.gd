@@ -191,18 +191,19 @@ static func rebuild(w: World) -> void:
 
 # ---------------------------------------------------------------- planning
 ## What a parent passes on as {allele or "?": prob} from what the player knows.
-static func gametes(d: Dragon, gene: String) -> Array:
-	var c := d.possible(gene)
+static func gametes(d: Dragon, gene: String, mine: bool = false) -> Array:
+	var c: Array = d.noted(gene) if mine else d.possible(gene)
 	return [[d.p(gene), 0.5], [c[0] if c.size() == 1 else c, 0.5]]
 
 ## Odds of each visible outcome for a pairing, per gene: {gene: [[label, prob], ...]}.
 ## Outcomes that depend on what is still hidden are labelled "?".
-static func pairing_odds(x: Dragon, y: Dragon) -> Dictionary:
+## mine = use the player's notes for the hidden slots instead of the true deduction.
+static func pairing_odds(x: Dragon, y: Dragon, mine: bool = false) -> Dictionary:
 	var out := {}
 	for gene: String in Data.GENES:
 		var acc := {}
-		for gx: Array in gametes(x, gene):
-			for gy: Array in gametes(y, gene):
+		for gx: Array in gametes(x, gene, mine):
+			for gy: Array in gametes(y, gene, mine):
 				var label := _combine(gene, gx[0], gy[0])
 				acc[label] = acc.get(label, 0.0) + float(gx[1]) * float(gy[1])
 		var arr := []

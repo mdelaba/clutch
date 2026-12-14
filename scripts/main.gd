@@ -373,26 +373,17 @@ func _show_next_reveal() -> void:
 		var sl := UI.label("✨ A sparkle egg! It hides a MYTHIC gene somewhere.", 18, Color("b04a8a"), 650)
 		sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hv.add_child(sl)
-	var clues: Array = data.clues
-	if clues.is_empty():
-		v.add_child(UI.label("No new clues this time.", 18, Color("8a7a90"), 500))
-	else:
-		v.add_child(UI.label("Clues:", 20, Art.INK, 700))
-		for c: Dictionary in clues:
-			var who := w.dragon(int(c.id))
+	# the parents' looks next to the baby, so the player can reason about what they hide
+	if kind == "hatch" and d.a >= 0:
+		v.add_child(UI.label("Parents", 16, Color("8a7a90"), 600))
+		for pid: int in [d.a, d.b]:
+			var par := w.dragon(pid)
 			var row := UI.hbox(6)
-			var left: Array = c.left
-			var txt := "%s's hidden %s: " % [who.name, Data.GENE_NAMES[c.gene].to_lower()]
-			row.add_child(UI.label(txt, 18, Art.INK, 600))
-			for al: String in c.out:
-				var ic := UI.icon(al, 28)
-				ic.modulate = Color(1, 1, 1, 0.45)
-				row.add_child(ic)
-			row.add_child(UI.label("✗  →", 18, Color("c04a3a"), 700))
-			for al: String in left:
-				row.add_child(UI.icon(al, 28))
-			if left.size() == 1:
-				row.add_child(UI.label("FOUND!", 18, Color("2e9a4a"), 700))
+			var pl := UI.label(par.name, 18, Color("6a5a70"), 600)
+			pl.custom_minimum_size.x = 150
+			row.add_child(pl)
+			for g: String in Data.GENES:
+				row.add_child(UI.icon(par.p(g), 28))
 			v.add_child(row)
 	var ok := UI.button("Nice!", func():
 		card.queue_free()
@@ -409,10 +400,6 @@ func _show_next_reveal() -> void:
 		tw.tween_interval(0.25 + i * 0.3)
 		tw.tween_callback(func(): Sfx.play("pop", -6.0, 1.0 + i * 0.12))
 		tw.tween_property(ic, "modulate:a", 1.0, 0.15)
-	if not clues.is_empty():
-		var tw2 := card.create_tween()
-		tw2.tween_interval(1.5)
-		tw2.tween_callback(func(): Sfx.play("clue"))
 	card.scale = Vector2(0.6, 0.6)
 	card.pivot_offset = Vector2(260, 100)
 	card.create_tween().tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -476,7 +463,7 @@ func _shot() -> void:
 		for id: int in w.dragons:
 			var d: Dragon = w.dragons[id]
 			if d.home() and d.a >= 0:
-				_reveal({"id": id, "clues": [{"id": d.a, "gene": "colour", "out": ["gold"], "left": [w.dragon(d.a).possible("colour")[0]]}]}, "hatch")
+				_reveal({"id": id}, "hatch")
 				break
 		for i in 30:
 			await get_tree().process_frame

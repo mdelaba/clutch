@@ -103,6 +103,8 @@ func refresh() -> void:
 	_apply_scale()
 
 func _apply_scale() -> void:
+	if _rig == null:
+		return    # not built yet; _ready applies it
 	var g := 1.0
 	if dragon and dragon.state == "baby":
 		g = lerpf(0.5, 0.92, dragon.grow)

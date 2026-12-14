@@ -459,8 +459,8 @@ func lens(id: int, gene: String) -> String:
 		return "Buy the Gene Lens first"
 	if d == null or not d.home():
 		return "Not here"
-	if d.known(gene):
-		return "Already known"
+	if (lensed.get(id, []) as Array).has(gene):
+		return "Already read"
 	if coins < Data.LENS_COST:
 		return "Not enough coins"
 	coins -= Data.LENS_COST
@@ -468,6 +468,7 @@ func lens(id: int, gene: String) -> String:
 	if not lensed.has(id):
 		lensed[id] = []
 	(lensed[id] as Array).append(gene)
+	d.notes[gene] = {d.hidden(gene): "ok"}
 	Lineage.reveal(self, d, gene)
 	ev.emit("lens", {"id": id, "gene": gene, "allele": d.hidden(gene), "clues": Lineage.diff(self, before, id)})
 	return ""
