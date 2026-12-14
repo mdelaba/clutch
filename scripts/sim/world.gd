@@ -527,6 +527,8 @@ static func from_dict(s: Dictionary) -> World:
 		o.id = int(o.id)
 		o.until = int(o.until)
 		o.reward = int(o.reward)
+	if w.fad.has("until"):
+		w.fad.until = int(w.fad.until)
 	for dct: Dictionary in [w.ups, w.stats, w.dex]:
 		for k: String in dct.keys():
 			dct[k] = int(dct[k])
