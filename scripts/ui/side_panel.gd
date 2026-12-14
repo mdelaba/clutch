@@ -142,7 +142,7 @@ func _trait_row(d: Dragon, size: int = 34) -> HBoxContainer:
 		h.add_child(UI.icon(d.p(g), size))
 	return h
 
-## One clickable allele in the hidden-slot notes: blank -> ✗ ruled out -> ✓ it's this one.
+## One clickable allele in the hidden-slot notes: click toggles ✗ (ruled out). The last one left turns green.
 func _note_chip(d: Dragon, g: String, al: String, locked: bool) -> Button:
 	var m := d.mark(g, al)
 	var b := Button.new()
@@ -152,10 +152,11 @@ func _note_chip(d: Dragon, g: String, al: String, locked: bool) -> Button:
 	b.custom_minimum_size = Vector2(40, 40)
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var bg := Color("c8f0c8") if m == "ok" else Color("ffffff")
-	var edge := Color("2e9a4a") if m == "ok" else Color("d8cce0")
+	var sure := m == "ok" or (m == "" and d.noted(g).size() == 1)
+	var bg := Color("c8f0c8") if sure else Color("ffffff")
+	var edge := Color("2e9a4a") if sure else Color("d8cce0")
 	for k in ["normal", "hover", "pressed", "disabled"]:
-		var s := UI.box(bg.darkened(0.06) if k == "hover" else bg, 10, edge, 3 if m == "ok" else 2, 0)
+		var s := UI.box(bg.darkened(0.06) if k == "hover" else bg, 10, edge, 3 if sure else 2, 0)
 		s.content_margin_left = 3
 		s.content_margin_right = 3
 		s.content_margin_top = 3
@@ -177,10 +178,10 @@ func _note_chip(d: Dragon, g: String, al: String, locked: bool) -> Button:
 			b.self_modulate = Color(1, 1, 1, 0.25)
 		b.tooltip_text = "Read with the Gene Lens" if m == "ok" else nm
 	else:
-		b.tooltip_text = "%s · %s\nClick: ✗ ruled out → ✓ it's this one → blank" % [nm, {"": "not marked", "x": "ruled out", "ok": "you think it's this"}[m]]
+		b.tooltip_text = "%s · %s\nClick to rule it out (or back in)" % [nm, "ruled out" if m == "x" else ("the only one left" if sure else "still possible")]
 		b.pressed.connect(func():
 			Sfx.play("click")
-			d.cycle_mark(g, al)
+			d.toggle_mark(g, al)
 			_sig = "")
 	return b
 
@@ -271,7 +272,7 @@ func _build_dragon() -> void:
 	var d := w.dragon(selected)
 	if d == null or not d.home():
 		var c := UI.card(Color.WHITE)
-		var l := _hint("Click a dragon on the island to see its genes.\n\nEvery dragon SHOWS one gene and HIDES another. Breed dragons and watch the babies to work out what they hide.\n\nKeep notes on each dragon card: click a trait under 'Could hide' to cycle ✗ (ruled out) → ✓ (it's this one) → blank.")
+		var l := _hint("Click a dragon on the island to see its genes.\n\nEvery dragon SHOWS one gene and HIDES another. Breed dragons and watch the babies to work out what they hide.\n\nKeep notes on each dragon card: click a trait under 'Could hide' to ✗ it out. When only one is left it turns green.")
 		c.add_child(l)
 		_body.add_child(c)
 		return

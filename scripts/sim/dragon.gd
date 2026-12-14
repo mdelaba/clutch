@@ -16,11 +16,9 @@ var grow := 0.0             # 0..1 while a baby
 var pen := -1
 var rest_until := 0.0
 var bought := false
-var notes := {}             # gene -> {allele: "x" | "ok"}: the player's own marks on the hidden slot
+var notes := {}             # gene -> {allele: "x" | "ok"}: the player's ✗ marks ("ok" = read with the Gene Lens)
 
 const SAVE_KEYS := ["id", "name", "a", "b", "genes", "cands", "strange", "strange_known", "state", "born", "grow", "pen", "rest_until", "bought", "notes"]
-const NEXT_MARK := {"": "x", "x": "ok", "ok": ""}
-
 static func show(gene: String, pair: Array) -> String:
 	var al: Array = Data.ALLELES[gene]
 	return pair[0] if al.find(pair[0]) <= al.find(pair[1]) else pair[1]
@@ -40,22 +38,17 @@ func possible(gene: String) -> Array:
 func known(gene: String) -> bool:
 	return possible(gene).size() == 1
 
-## The player's mark on one allele of the hidden slot: "", "x" (ruled out) or "ok" (it's this one).
+## The mark on one allele of the hidden slot: "", "x" (ruled out) or "ok" (read with the Gene Lens).
 func mark(gene: String, al: String) -> String:
 	return str((notes.get(gene, {}) as Dictionary).get(al, ""))
 
-## Click cycle: blank -> ruled out -> it's this one -> blank. Only one allele per gene can be "ok".
-func cycle_mark(gene: String, al: String) -> void:
+## Click toggles blank <-> ruled out.
+func toggle_mark(gene: String, al: String) -> void:
 	var n: Dictionary = notes.get(gene, {})
-	var m: String = NEXT_MARK[mark(gene, al)]
-	if m == "ok":
-		for k: String in n.keys():
-			if n[k] == "ok":
-				n.erase(k)
-	if m == "":
-		n.erase(al)
+	if mark(gene, al) == "":
+		n[al] = "x"
 	else:
-		n[al] = m
+		n.erase(al)
 	notes[gene] = n
 
 ## What the hidden allele could be according to the player's notes.

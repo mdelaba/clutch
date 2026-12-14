@@ -7,7 +7,7 @@ A bright, arcade-style 2D dragon-breeding game. Same heart as Wyrmstead (hidden 
 - **Four genes**, each shown on a body part: Colour, Horns, Wings, Pattern. Every dragon carries two alleles per gene and shows the more dominant one. The other is hidden.
 - Each gene has four alleles, most dominant first: two common, one rare (wild stock only rarely shows it but often hides it) and one **mythic**, which no wild dragon has. Mythic alleles only arise as mutations in eggs.
 - Any two adults can breed (no sexes). Each parent passes one random allele per gene.
-- **Hidden slot.** The player works out hidden alleles themselves. Each dragon card has a notes row per gene: click an allele to cycle ✗ (ruled out) → ✓ (it's this one) → blank. Nest odds are computed from these notes. The hatch card shows the baby next to both parents. The sim still runs full deduction internally (for the bot and tests), but the UI never shows it.
+- **Hidden slot.** The player works out hidden alleles themselves. Each dragon card has a notes row per gene: click an allele to toggle ✗ (ruled out); when one is left it turns green. Nest odds are computed from these notes. The hatch card shows the baby next to both parents. The sim still runs full deduction internally (for the bot and tests), but the UI never shows it.
 - **Sparkle eggs.** A mutation makes the egg sparkle: one copy of one gene becomes that gene's rare or mythic allele (odds in `data.gd`), but you don't know which gene or which kind. Breed it to find out.
 - **Gene Lens** (upgrade): pay coins to read one hidden allele directly. Expensive, so test crosses are usually the smarter move.
 
