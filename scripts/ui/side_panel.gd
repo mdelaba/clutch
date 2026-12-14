@@ -79,7 +79,7 @@ func _signature() -> String:
 			for id: int in w.nest + [selected]:
 				var d := w.dragon(id)
 				if d:
-					s += "|%d%s%d%d%s%s" % [id, d.state, int(d.grow * 20), int(maxf(0, d.rest_until - w.t)), str(d.notes), str(w.lensed.get(id, []))]
+					s += "|%d%s%d%d%s%s" % [id, d.state, int(d.grow * 20), int(ceil(maxf(0, d.rest_until - w.t))), str(d.notes), str(w.lensed.get(id, []))]
 			s += "|%d" % w.free_incubator()
 		"orders":
 			s += str(w.orders) + str(w.fad) + str(w.owned().size())
