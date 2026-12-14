@@ -371,9 +371,12 @@ func breed() -> String:
 		var myth := rng.randf() < Data.MUT_MYTHIC
 		var g := _mut_gene(x, y) if myth else String(Data.GENES[rng.randi() % Data.GENES.size()])
 		var pair: Array = e.genes[g]
-		pair[rng.randi() % 2] = Data.mythic(g) if myth else Data.rare(g)
-		e.strange = [g]
-		stats.sparkles += 1
+		var k := rng.randi() % 2
+		var to := Data.mythic(g) if myth else Data.rare(g)
+		if pair[k] != to:    # a copy that already was that allele hasn't mutated: no sparkle
+			pair[k] = to
+			e.strange = [g]
+			stats.sparkles += 1
 	e.state = "egg"
 	var i := free_incubator()
 	incubators[i] = {"egg": e.id, "t0": t, "dur": Data.HATCH / hatch_mult()}
