@@ -17,6 +17,8 @@ static func font(weight: int = 600) -> Font:
 	if not _fonts.has(weight):
 		var f := FontVariation.new()
 		f.base_font = load("res://assets/fonts/Fredoka.ttf")
+		# Web builds have no system fonts: bundle the symbols and emoji Fredoka lacks.
+		f.fallbacks = [load("res://assets/fonts/DejaVuSansBold-symbols.ttf"), load("res://assets/fonts/NotoColorEmoji-subset.ttf")]
 		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
 		_fonts[weight] = f
 	return _fonts[weight]

@@ -4,6 +4,7 @@ Arcade-style 2D dragon breeding in Godot 4.7. Breed dragons, work out the genes 
 
 ## Play
 
+- In the browser: [mdelaba.github.io/clutch](https://mdelaba.github.io/clutch/) (the `gh-pages` branch holds the Web export; saves stay in that browser)
 - Linux build: `build/linux/Clutch.x86_64`
 - From source: `godot --path .`
 
